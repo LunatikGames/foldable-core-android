@@ -255,7 +255,7 @@ class FoldableMonitor(initialState: FoldState = FoldState.unknown) {
     }
 
     private fun resolveEstimatedAngle(state: FoldingFeature.State): Double {
-        var angle: Double = 0.0
+        var angle: Double = -1.0
 
         if(state == FoldingFeature.State.FLAT) {
             angle = Math.PI

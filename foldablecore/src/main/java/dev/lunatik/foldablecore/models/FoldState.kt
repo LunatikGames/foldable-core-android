@@ -14,7 +14,7 @@ data class FoldState(
     val foldRect: Rect = Rect(0, 0, 0, 0),
 
     /** Current hinge angle in radians. */
-    val hingeAngle: Double = 0.0,
+    val hingeAngle: Double = -1.0,
 
     /** Orientation of the active fold line, or [HingeOrientation.UNKNOWN] when no division is active. */
     val hingeOrientation: HingeOrientation = HingeOrientation.UNKNOWN,
@@ -39,7 +39,7 @@ data class FoldState(
         val unknown: FoldState = FoldState(
             posture = FoldPosture.UNKNOWN,
             foldRect = Rect(0, 0, 0, 0),
-            hingeAngle = 0.0,
+            hingeAngle = -1.0,
             hingeOrientation = HingeOrientation.UNKNOWN,
             isSeparating = false
         )
