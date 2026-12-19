@@ -11,17 +11,17 @@ A lightweight, headless Kotlin library for monitoring foldable device state (pos
 
 ## Installation
 
-Include the `:foldablecore` module (or the compiled `.aar` from `./gradlew :foldablecore:assembleRelease`) in your app's `build.gradle.kts`:
+Add `FoldableCore` via JitPack in your `build.gradle.kts` (or include the `:foldablecore` module / compiled `.aar` from `./gradlew :foldablecore:assembleRelease`):
 
 ```kotlin
 dependencies {
-    implementation(project(":foldablecore"))
+    implementation("com.github.LunatikGames:foldable-core-android:v0.2.0")
 }
 ```
 
 ## Usage
 
-Tie `FoldableMonitor` to your `Activity` lifecycle and listen for unified `FoldState` updates:
+Tie `FoldableMonitor` to your `Activity` lifecycle and listen for `FoldState` updates:
 
 ```kotlin
 import androidx.appcompat.app.AppCompatActivity
@@ -42,7 +42,11 @@ class MainActivity : AppCompatActivity() {
             angleThresholdDegrees = 0.0f
         ) { newState: FoldState ->
             val posture: String = newState.posture.rawValue
-            val angleDegrees: Double = Math.toDegrees(newState.hingeAngle)
+            val angleDegrees: Double? = if (newState.hingeAngle >= 0.0) {
+                Math.toDegrees(newState.hingeAngle)
+            } else {
+                null
+            }
         }
     }
 
@@ -59,14 +63,15 @@ class MainActivity : AppCompatActivity() {
 
 | Device state | `posture` | `hingeOrientation` | `foldRect` | `isSeparating` |
 | --- | --- | --- | --- | --- |
-| Fully open | `FLAT` | `UNKNOWN` | Empty `Rect` | From `FoldingFeature` |
-| Closed (`0.0°`) | `CLOSED` | `UNKNOWN` | Empty `Rect` | `false` |
-| Partially open (vertical fold) | `BOOK` | `VERTICAL` | Active feature bounds | From `FoldingFeature` |
-| Partially open (horizontal fold) | `TABLE_TOP` | `HORIZONTAL` | Active feature bounds | From `FoldingFeature` |
-| No `FoldingFeature`, sensor `> 0.0°` | `UNKNOWN` | `UNKNOWN` | Empty `Rect` | `false` |
+| Fully open | `FLAT` (`"flat"`) | `UNKNOWN` | Empty `Rect` | From `FoldingFeature` |
+| Closed (`0.0°`) | `CLOSED` (`"closed"`) | `UNKNOWN` | Empty `Rect` | `false` |
+| Partially open (vertical fold) | `BOOK` (`"book"`) | `VERTICAL` | Active feature bounds | From `FoldingFeature` |
+| Partially open (horizontal fold) | `TABLE_TOP` (`"table_top"`) | `HORIZONTAL` | Active feature bounds | From `FoldingFeature` |
+| No `FoldingFeature`, sensor `> 0.0°` | `UNKNOWN` (`"unknown"`) | `UNKNOWN` | Empty `Rect` | `false` |
 | No `FoldingFeature`, no sensor | `FLAT` (`flatFallback`) | `UNKNOWN` | Empty `Rect` | `false` |
+| Initial / unknown | `UNKNOWN` (`"unknown"`) | `UNKNOWN` | Empty `Rect` | `false` |
 
-Because `foldRect` and `hingeOrientation` only represent active divisions, they remain empty and `UNKNOWN` whenever the device is flat or closed. No arbitrary degree cutoffs are hardcoded: `CLOSED` is reported strictly at `0.0°`.
+Because `foldRect` and `hingeOrientation` only represent active divisions, they remain empty and `UNKNOWN` whenever the device is flat or closed. No arbitrary degree cutoffs are hardcoded: `CLOSED` is reported strictly at `0.0°`. When the hinge angle is unavailable, `hingeAngle` defaults to `-1.0` so it is not confused with `0.0` (closed).
 
 ## License
 
